@@ -22,6 +22,11 @@
     group: root
     mode: '0755'
 
+- name: Check whether the Docker repository key is installed
+  ansible.builtin.stat:
+    path: /etc/apt/keyrings/docker.asc
+  register: docker_repository_key
+
 - name: Store the official Docker repository key on first use
   ansible.builtin.get_url:
     url: https://download.docker.com/linux/ubuntu/gpg
@@ -30,6 +35,7 @@
     group: root
     mode: '0644'
     force: false
+  when: not docker_repository_key.stat.exists
 
 - name: Add Docker official repository
   ansible.builtin.deb822_repository:
